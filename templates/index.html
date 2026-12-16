@@ -1,208 +1,301 @@
-{% extends "base.html" %}
-
-{% block content %}
+{% extends "base.html" %} {% block content %}
 <!-- KPI Summary Cards -->
 <section class="kpi-row">
-    <div class="kpi-card">
-        <span class="kpi-label">Total Products</span>
-        <strong class="kpi-value">{{ stats.total_products }}</strong>
-    </div>
-    <div class="kpi-card">
-        <span class="kpi-label">Units in Stock</span>
-        <strong class="kpi-value">{{ stats.total_units }}</strong>
-    </div>
-    <div class="kpi-card">
-        <span class="kpi-label">Stock Valuation</span>
-        <strong class="kpi-value">£{{ "%.2f"|format(stats.total_valuation) }}</strong>
-    </div>
-    <div class="kpi-card {% if stats.low_stock_count > 0 %}kpi-alert{% endif %}">
-        <span class="kpi-label">Low Stock Alerts</span>
-        <strong class="kpi-value">{{ stats.low_stock_count }}</strong>
-    </div>
+  <div class="kpi-card">
+    <span class="kpi-label">Total Products</span>
+    <strong class="kpi-value">{{ stats.total_products }}</strong>
+  </div>
+  <div class="kpi-card">
+    <span class="kpi-label">Units in Stock</span>
+    <strong class="kpi-value">{{ stats.total_units }}</strong>
+  </div>
+  <div class="kpi-card">
+    <span class="kpi-label">Stock Valuation</span>
+    <strong class="kpi-value"
+      >£{{ "%.2f"|format(stats.total_valuation) }}</strong
+    >
+  </div>
+  <div class="kpi-card {% if stats.low_stock_count > 0 %}kpi-alert{% endif %}">
+    <span class="kpi-label">Low Stock Alerts</span>
+    <strong class="kpi-value">{{ stats.low_stock_count }}</strong>
+  </div>
 </section>
 
 <!-- Action Forms Row: Quick Stock Movement + Add New Product -->
 <section class="forms-row">
-    <div class="panel">
-        <h2>Record Stock Movement</h2>
-        <form action="{{ url_for('move_stock') }}" method="POST" class="stack-form">
-            <div class="field-row">
-                <div class="field">
-                    <label for="product_id">Product</label>
-                    <select id="product_id" name="product_id" required>
-                        <option value="" disabled selected>Select item...</option>
-                        {% for p in products %}
-                            <option value="{{ p.id }}">{{ p.sku }} — {{ p.name }} ({{ p.current_stock }} left)</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="field field-sm">
-                    <label for="movement_type">Action</label>
-                    <select id="movement_type" name="movement_type" required>
-                        <option value="IN">Stock In (+)</option>
-                        <option value="OUT">Stock Out (-)</option>
-                        <option value="ADJUST">Set Exact Count</option>
-                    </select>
-                </div>
-            </div>
+  <div class="panel">
+    <h2>Record Stock Movement</h2>
+    <form action="{{ url_for('move_stock') }}" method="POST" class="stack-form">
+      <div class="field-row">
+        <div class="field">
+          <label for="product_id">Product</label>
+          <select id="product_id" name="product_id" required>
+            <option value="" disabled selected>Select item...</option>
+            {% for p in products %}
+            <option value="{{ p.id }}">
+              {{ p.sku }} — {{ p.name }} ({{ p.current_stock }} left)
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field field-sm">
+          <label for="movement_type">Action</label>
+          <select id="movement_type" name="movement_type" required>
+            <option value="IN">Stock In (+)</option>
+            <option value="OUT">Stock Out (-)</option>
+            <option value="ADJUST">Set Exact Count</option>
+          </select>
+        </div>
+      </div>
 
-            <div class="field-row">
-                <div class="field field-sm">
-                    <label for="quantity">Quantity</label>
-                    <input type="number" id="quantity" name="quantity" min="1" value="1" required>
-                </div>
-                <div class="field">
-                    <label for="reference">Reference / Job # (Optional)</label>
-                    <input type="text" id="reference" name="reference" placeholder="e.g. PO-104 or Job #22">
-                </div>
-            </div>
+      <div class="field-row">
+        <div class="field field-sm">
+          <label for="quantity">Quantity</label>
+          <input
+            type="number"
+            id="quantity"
+            name="quantity"
+            min="1"
+            value="1"
+            required
+          />
+        </div>
+        <div class="field">
+          <label for="reference">Reference / Job # (Optional)</label>
+          <input
+            type="text"
+            id="reference"
+            name="reference"
+            placeholder="e.g. PO-104 or Job #22"
+          />
+        </div>
+      </div>
 
-            <button type="submit" class="btn btn-primary">Update Stock</button>
-        </form>
-    </div>
+      <button type="submit" class="btn btn-primary">Update Stock</button>
+    </form>
+  </div>
 
-    <div class="panel">
-        <h2>Add New Product</h2>
-        <form action="{{ url_for('add_product') }}" method="POST" class="stack-form">
-            <div class="field-row">
-                <div class="field field-sm">
-                    <label for="sku">SKU / Barcode</label>
-                    <input type="text" id="sku" name="sku" placeholder="e.g. BRK-001" required>
-                </div>
-                <div class="field">
-                    <label for="name">Product Name</label>
-                    <input type="text" id="name" name="name" placeholder="e.g. 15mm Copper Elbow" required>
-                </div>
-            </div>
+  <div class="panel">
+    <h2>Add New Product</h2>
+    <form
+      action="{{ url_for('add_product') }}"
+      method="POST"
+      class="stack-form"
+    >
+      <div class="field-row">
+        <div class="field field-sm">
+          <label for="sku">SKU / Barcode</label>
+          <input
+            type="text"
+            id="sku"
+            name="sku"
+            placeholder="e.g. BRK-001"
+            required
+          />
+        </div>
+        <div class="field">
+          <label for="name">Product Name</label>
+          <input
+            type="text"
+            id="name"
+            name="name"
+            placeholder="e.g. 15mm Copper Elbow"
+            required
+          />
+        </div>
+      </div>
 
-            <div class="field-row">
-                <div class="field">
-                    <label for="category">Category</label>
-                    <input type="text" id="category" name="category" placeholder="Plumbing">
-                </div>
-                <div class="field field-sm">
-                    <label for="unit_cost">Cost (£)</label>
-                    <input type="number" id="unit_cost" name="unit_cost" step="0.01" min="0" value="0.00">
-                </div>
-                <div class="field field-sm">
-                    <label for="sell_price">Sell (£)</label>
-                    <input type="number" id="sell_price" name="sell_price" step="0.01" min="0" value="0.00">
-                </div>
-            </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="category">Category</label>
+          <input
+            type="text"
+            id="category"
+            name="category"
+            placeholder="Plumbing"
+          />
+        </div>
+        <div class="field field-sm">
+          <label for="unit_cost">Cost (£)</label>
+          <input
+            type="number"
+            id="unit_cost"
+            name="unit_cost"
+            step="0.01"
+            min="0"
+            value="0.00"
+          />
+        </div>
+        <div class="field field-sm">
+          <label for="sell_price">Sell (£)</label>
+          <input
+            type="number"
+            id="sell_price"
+            name="sell_price"
+            step="0.01"
+            min="0"
+            value="0.00"
+          />
+        </div>
+      </div>
 
-            <div class="field-row">
-                <div class="field">
-                    <label for="initial_stock">Opening Stock</label>
-                    <input type="number" id="initial_stock" name="initial_stock" min="0" value="0">
-                </div>
-                <div class="field">
-                    <label for="reorder_level">Low-Stock Alert At</label>
-                    <input type="number" id="reorder_level" name="reorder_level" min="0" value="5">
-                </div>
-            </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="initial_stock">Opening Stock</label>
+          <input
+            type="number"
+            id="initial_stock"
+            name="initial_stock"
+            min="0"
+            value="0"
+          />
+        </div>
+        <div class="field">
+          <label for="reorder_level">Low-Stock Alert At</label>
+          <input
+            type="number"
+            id="reorder_level"
+            name="reorder_level"
+            min="0"
+            value="5"
+          />
+        </div>
+      </div>
 
-            <button type="submit" class="btn btn-secondary">Add Product</button>
-        </form>
-    </div>
+      <button type="submit" class="btn btn-secondary">Add Product</button>
+    </form>
+  </div>
 </section>
 
 <!-- Inventory Table & Filter Bar -->
 <section class="panel">
-    <div class="panel-header">
-        <h2>Current Inventory</h2>
-        <form action="{{ url_for('index') }}" method="GET" class="filter-bar">
-            <input type="text" name="q" value="{{ search }}" placeholder="Search SKU, name, category...">
-            <label class="checkbox-label">
-                <input type="checkbox" name="low_stock" value="1" {% if low_stock_only %}checked{% endif %} onchange="this.form.submit()">
-                Low stock only
-            </label>
-            <button type="submit" class="btn btn-secondary">Filter</button>
-            {% if search or low_stock_only %}
-                <a href="{{ url_for('index') }}" class="btn btn-ghost">Reset</a>
-            {% endif %}
-        </form>
-    </div>
+  <div class="panel-header">
+    <h2>Current Inventory</h2>
+    <form action="{{ url_for('index') }}" method="GET" class="filter-bar">
+      <input
+        type="text"
+        name="q"
+        value="{{ search }}"
+        placeholder="Search SKU, name, category..."
+      />
+      <label class="checkbox-label">
+        <input
+          type="checkbox"
+          name="low_stock"
+          value="1"
+          {%
+          if
+          low_stock_only
+          %}checked{%
+          endif
+          %}
+          onchange="this.form.submit()"
+        />
+        Low stock only
+      </label>
+      <button type="submit" class="btn btn-secondary">Filter</button>
+      <a
+        href="{{ url_for('export_csv', q=search, low_stock=('1' if low_stock_only else none)) }}"
+        class="btn btn-secondary"
+        >Export CSV</a
+      >
+      {% if search or low_stock_only %}
+      <a href="{{ url_for('index') }}" class="btn btn-ghost">Reset</a>
+      {% endif %}
+    </form>
+  </div>
 
-    <div class="table-wrap">
-        <table>
-            <thead>
-                <tr>
-                    <th>SKU</th>
-                    <th>Product</th>
-                    <th>Category</th>
-                    <th>Cost</th>
-                    <th>Sell</th>
-                    <th>In Stock</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for p in products %}
-                    <tr class="{% if p.current_stock <= p.reorder_level %}row-low{% endif %}">
-                        <td><code>{{ p.sku }}</code></td>
-                        <td><strong>{{ p.name }}</strong></td>
-                        <td>{{ p.category }}</td>
-                        <td>£{{ "%.2f"|format(p.unit_cost) }}</td>
-                        <td>£{{ "%.2f"|format(p.sell_price) }}</td>
-                        <td><strong>{{ p.current_stock }}</strong> <span class="muted">/ min {{ p.reorder_level }}</span></td>
-                        <td>
-                            {% if p.current_stock == 0 %}
-                                <span class="badge badge-danger">Out of Stock</span>
-                            {% elif p.current_stock <= p.reorder_level %}
-                                <span class="badge badge-warn">Reorder</span>
-                            {% else %}
-                                <span class="badge badge-ok">OK</span>
-                            {% endif %}
-                        </td>
-                    </tr>
-                {% else %}
-                    <tr>
-                        <td colspan="7" class="empty-cell">No products found. Add your first item above.</td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>SKU</th>
+          <th>Product</th>
+          <th>Category</th>
+          <th>Cost</th>
+          <th>Sell</th>
+          <th>In Stock</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in products %}
+        <tr
+          class="{% if p.current_stock <= p.reorder_level %}row-low{% endif %}"
+        >
+          <td><code>{{ p.sku }}</code></td>
+          <td><strong>{{ p.name }}</strong></td>
+          <td>{{ p.category }}</td>
+          <td>£{{ "%.2f"|format(p.unit_cost) }}</td>
+          <td>£{{ "%.2f"|format(p.sell_price) }}</td>
+          <td>
+            <strong>{{ p.current_stock }}</strong>
+            <span class="muted">/ min {{ p.reorder_level }}</span>
+          </td>
+          <td>
+            {% if p.current_stock == 0 %}
+            <span class="badge badge-danger">Out of Stock</span>
+            {% elif p.current_stock <= p.reorder_level %}
+            <span class="badge badge-warn">Reorder</span>
+            {% else %}
+            <span class="badge badge-ok">OK</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="7" class="empty-cell">
+            No products found. Add your first item above.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </section>
 
 <!-- Recent Audit Ledger -->
 <section class="panel">
-    <h2>Recent Stock Movements</h2>
-    <div class="table-wrap">
-        <table>
-            <thead>
-                <tr>
-                    <th>Time</th>
-                    <th>SKU</th>
-                    <th>Product</th>
-                    <th>Type</th>
-                    <th>Change</th>
-                    <th>Reference</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for m in recent_movements %}
-                    <tr>
-                        <td class="muted">{{ m.created_at }}</td>
-                        <td><code>{{ m.sku }}</code></td>
-                        <td>{{ m.product_name }}</td>
-                        <td><span class="badge badge-neutral">{{ m.movement_type }}</span></td>
-                        <td>
-                            {% if m.change_amount > 0 %}
-                                <span class="text-green">+{{ m.change_amount }}</span>
-                            {% else %}
-                                <span class="text-red">{{ m.change_amount }}</span>
-                            {% endif %}
-                        </td>
-                        <td>{{ m.reference or "—" }}</td>
-                    </tr>
-                {% else %}
-                    <tr>
-                        <td colspan="6" class="empty-cell">No stock movements recorded yet.</td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
+  <h2>Recent Stock Movements</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>SKU</th>
+          <th>Product</th>
+          <th>Type</th>
+          <th>Change</th>
+          <th>Reference</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in recent_movements %}
+        <tr>
+          <td class="muted">{{ m.created_at }}</td>
+          <td><code>{{ m.sku }}</code></td>
+          <td>{{ m.product_name }}</td>
+          <td>
+            <span class="badge badge-neutral">{{ m.movement_type }}</span>
+          </td>
+          <td>
+            {% if m.change_amount > 0 %}
+            <span class="text-green">+{{ m.change_amount }}</span>
+            {% else %}
+            <span class="text-red">{{ m.change_amount }}</span>
+            {% endif %}
+          </td>
+          <td>{{ m.reference or "—" }}</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" class="empty-cell">
+            No stock movements recorded yet.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </section>
 {% endblock %}
