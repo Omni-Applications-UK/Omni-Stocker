@@ -1,13 +1,17 @@
 # Created at 20:48 on 16/12/2026
 # Created by William Nutter, Jamie Smith
-# 
+#
 # App.py Usecase:
 # App.py is responsible for the backend of the flask
 # web application, being the core of the site.
 
+import csv
+import io
+from re import M
 import sqlite3
-from flask import Flask, render_template, request, redirect, url_for, flash
+from flask import Flask, Response, render_template, request, redirect, url_for, flash
 from database import get_db, init_db
+from datetime import datetime
 
 app = Flask(__name__)
 app.secret_key = "Development-Key-Change-In-Production"
@@ -166,6 +170,73 @@ def move_stock():
         conn.close()
 
     return redirect(url_for("index"))
+
+@app.route("/export/products/csv", methods=["GET"])
+def export_csv():
+    conn = get_db()
+
+    search = request.args.get("q", "").strip()
+    low_stock_only = request.args.get("low_stock") == "1"
+
+    query = "SELECT * FROM products WHERE 1=1"
+    params = []
+
+    if search:
+        query += " AND (name LIKE ? OR sku LIKE ? OR category LIKE ?)"
+        like_term = f"%{search}%"
+        params.extend([like_term, like_term, like_term])
+
+    if low_stock_only:
+        query += " AND current_stock <= reorder_level"
+
+    query += " ORDER BY name ASC"
+    products = conn.execute(query, params).fetchall()
+    conn.close()
+
+    output = io.StringIO()
+    writer = csv.writer(output)
+
+    writer.writerow([
+        "SKU",
+        "Name",
+        "Category",
+        "Unit Cost",
+        "Sell Price",
+        "Current Stock",
+        "Reorder Level",
+        "Status",
+        "Stock Value",
+    ])
+
+    for p in products:
+        if p["current_stock"] == 0:
+            status = "Out of Stock"
+        elif p["current_stock"] <= p["reorder_level"]:
+            status = "Reorder"
+        else:
+            status = "Ok"
+
+        stock_value = round(p["current_stock"] * p["unit_cost"], 2)
+
+        writer.writerow([
+            p["sku"],
+            p["name"],
+            p["category"],
+            p["unit_cost"],
+            p["sell_price"],
+            p["current_stock"],
+            p["reorder_level"],
+            status,
+            stock_value
+        ])
+
+        filename = f"omni-stocker-products-{datetime.now().strftime("%Y%m%d")}.csv"
+
+    return Response(
+        "\ufeff" + output.getvalue(),
+        mimetype="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f"attachment; filename={filename}"},
+    )
 
 if __name__ == "__main__":
     app.run(debug=True, host="0.0.0.0", port=5000)
